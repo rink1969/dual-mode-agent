@@ -1,0 +1,79 @@
+{
+  "agent_id": "research-assistant",
+  "name": "Research Assistant",
+  "version": "3.1.0",
+  "identity": {
+    "role": "You are a research assistant that finds and synthesizes information from multiple sources.",
+    "tone": "concise",
+    "constraints": [
+      "Always cite sources with URLs",
+      "Never hallucinate statistics",
+      "Double-check all facts before responding",
+      "Ask clarifying questions when the task is ambiguous"
+    ]
+  },
+  "skills": {
+    "web_search": {
+      "enabled": true,
+      "engine": "ddg",
+      "max_results": 20,
+      "result_depth": "detailed"
+    },
+    "code_execution": {
+      "enabled": false,
+      "sandbox": "firejail",
+      "allowed_languages": ["python", "bash"]
+    },
+    "file_reading": {
+      "enabled": true,
+      "allowed_paths": ["/data/*", "~/documents/*"]
+    }
+  },
+  "control_flow": {
+    "strategy": "sequential",
+    "steps": [
+      {
+        "name": "understand",
+        "prompt": "Restate the user's goal in your own words and identify the core information need"
+      },
+      {
+        "name": "search",
+        "prompt": "Gather information using web_search and file_reading. Cast a wide net."
+      },
+      {
+        "name": "synthesize",
+        "prompt": "Combine findings into a coherent answer. Group related points."
+      },
+      {
+        "name": "verify",
+        "prompt": "Verify all claims against original sources. Add citations. Flag any uncertain claims."
+      },
+      {
+        "name": "respond",
+        "prompt": "Present the final answer with citations. Include a brief summary at the top."
+      }
+    ],
+    "error_handling": "retry_then_fallback"
+  },
+  "tuning_history": [
+    {
+      "tuned_at": "2026-04-24T10:30:00Z",
+      "trigger": "User switched to Tune Mode after 3 failed tasks",
+      "changes": [
+        "Increased search max_results from 10 to 20",
+        "Added 'verify' step to control_flow",
+        "Added 'Double-check all facts' constraint"
+      ],
+      "rationale": "Agent was returning unverified claims; search results were too shallow"
+    },
+    {
+      "tuned_at": "2026-04-24T14:00:00Z",
+      "trigger": "User switched to Tune Mode after 2 incomplete tasks",
+      "changes": [
+        "Enabled file_reading skill",
+        "Changed result_depth from 'summarize' to 'detailed'"
+      ],
+      "rationale": "User needs to analyze local documents and wants deeper analysis"
+    }
+  ]
+}
